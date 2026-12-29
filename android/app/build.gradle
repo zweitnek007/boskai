@@ -1,15 +1,30 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'nl.tvcboskai.app'
+    namespace 'nl.tvcboskai.boskai'
     compileSdk 35
     defaultConfig {
-        applicationId 'nl.tvcboskai.app'
+        applicationId 'nl.tvcboskai.boskai'
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode((project.findProperty('nrVersie') ?: '1').toInteger())
-        versionName "1.${project.findProperty('nrVersie') ?: '0'}"
-        buildConfigField 'String', 'APP_URL', "\"${project.findProperty('appUrl') ?: 'https://example.com/'}\""
+        versionName "2.${project.findProperty('nrVersie') ?: '0'}"
+        def site = project.findProperty('site') ?: 'https://example.com'
+        def pad = project.findProperty('pad') ?: '/'
+        resValue 'string', 'app_url', site + pad
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"${site}\\\"}}]"
     }
-    buildFeatures { buildConfig true }
+    signingConfigs {
+        club {
+            if (System.getenv('SLEUTEL')) {
+                storeFile file(System.getenv('SLEUTEL'))
+                storePassword System.getenv('SLEUTEL_WW')
+                keyAlias 'boskai'
+                keyPassword System.getenv('SLEUTEL_WW')
+            }
+        }
+    }
+    buildTypes { release { if (System.getenv('SLEUTEL')) signingConfig signingConfigs.club } }
+    buildFeatures { resValues true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }

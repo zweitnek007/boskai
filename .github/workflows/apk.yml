@@ -1,21 +1,47 @@
 name: APK maken
 on: {workflow_dispatch: {}}
 permissions: {contents: write}
+concurrency: apk
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env: {WW: '${{ secrets.APK_WACHTWOORD }}', GH_TOKEN: '${{ github.token }}'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.9'}
-      - name: Bouwen
+      - name: Proefbouw zolang er geen wachtwoord is
+        if: env.WW == ''
         working-directory: android
+        run: gradle assembleDebug --no-daemon && echo "Proefbouw gelukt. Zet APK_WACHTWOORD in de geheimen voor de echte APK."
+      # De sleutel staat alleen versleuteld in de repo; het wachtwoord kent alleen GitHub
+      - name: Sleutel maken of openen
+        if: env.WW != ''
+        run: |
+          set -euo pipefail
+          [ "${#WW}" -ge 30 ] || { echo "::error::APK_WACHTWOORD is te kort, neem minstens 30 tekens."; exit 1; }
+          export KW=$(printf 'boskai-apk:%s' "$WW" | sha256sum | cut -c1-64)
+          echo "::add-mask::$KW"
+          S=$RUNNER_TEMP/boskai.p12
+          if [ -f android/sleutel.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 1000000 -in android/sleutel.enc -out "$S" -pass env:WW
+          else
+            keytool -genkeypair -keystore "$S" -storetype PKCS12 -storepass:env KW -alias boskai -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=TVC Boskai"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 1000000 -salt -in "$S" -out android/sleutel.enc -pass env:WW
+          fi
+          keytool -list -v -keystore "$S" -storepass:env KW -alias boskai | sed -n 's/^\s*SHA256: //p' | head -1 > android/vingerafdruk.txt
+          grep -Eq '^([0-9A-F]{2}:){31}[0-9A-F]{2}$' android/vingerafdruk.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/sleutel.enc android/vingerafdruk.txt
+          git diff --cached --quiet || { git commit -m "Sleutel voor de APK, versleuteld"; git push; }
+          echo "SLEUTEL=$S" >> "$GITHUB_ENV"; echo "SLEUTEL_WW=$KW" >> "$GITHUB_ENV"
+      - name: Echte APK bouwen en klaarzetten
+        if: env.WW != ''
         run: |
           EIG=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
-          gradle assembleDebug --no-daemon -PappUrl="https://$EIG.github.io/${GITHUB_REPOSITORY#*/}/" -PnrVersie="$GITHUB_RUN_NUMBER"
-          cp app/build/outputs/apk/debug/app-debug.apk ../boskai.apk
-      - name: Klaarzetten als download
-        env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release create "v$GITHUB_RUN_NUMBER" boskai.apk --title "Boskai app $GITHUB_RUN_NUMBER" --notes "Download boskai.apk op je Android-telefoon." --latest
+          (cd android && gradle assembleRelease --no-daemon -Psite="https://$EIG.github.io" -Ppad="/${GITHUB_REPOSITORY#*/}/" -PnrVersie="$GITHUB_RUN_NUMBER")
+          cp android/app/build/outputs/apk/release/app-release.apk boskai.apk
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs boskai.apk
+          gh release create "v$GITHUB_RUN_NUMBER" boskai.apk --title "Boskai app $GITHUB_RUN_NUMBER" --notes "Download boskai.apk op je Android-telefoon. Chrome moet op de telefoon staan." --latest
