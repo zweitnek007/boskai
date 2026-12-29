@@ -84,10 +84,9 @@ main,#t{zoom:var(--l,1.14)}#t{bottom:78px}nav a{font-size:14px;min-height:64px}
 .vs p{white-space:pre-line;overflow-wrap:anywhere}.vs .tekstknop{margin-right:18px}
 textarea{font:inherit;color:inherit;width:100%;background:var(--card);border:1px solid var(--mut);border-radius:8px;padding:12px;margin-top:4px;resize:vertical}
 .gesp>.g{flex:1}
-/* thema tussen licht en donker: blauw en goud van het embleem, bruin van het cafélogo */
-:root[data-thema=blauw]{--bg:#2a4a75;--ink:#fff3d9;--mut:#d3d6d6;--line:#4d6c95;--card:#1f3b61;--green:#2b180e;--gold:#e0ac50;--link:#f6cc7c;--red:#ffc0b3;--sub:#ecd5a6;--on:#fff3d9;--press:#6b4119;--mine:#6b4119;--btn:#e0ac50;--btnt:#2b180e}
-[data-thema=blauw] .foto{background:linear-gradient(#2a4a7500 35%,var(--bg)),linear-gradient(#2b180e66,#2b180e66),url(tafel-licht.jpg) 50% 0/cover}[data-thema=blauw] .merk{content:url(schild.png);filter:drop-shadow(0 3px 10px #0009)}
-[data-thema=blauw] .hero:has(.logo){background:#2b180e}[data-thema=blauw] .logo{content:url(cafe.jpg)}
-[data-thema=blauw] nav{background:#2b180e;border-color:#6b4119}[data-thema=blauw] #t{background:#2b180e;color:#fff3d9}
-[data-thema=blauw] ::placeholder{color:#b9c4d2;opacity:1}[data-thema=blauw] .dop>path{fill:#1c3a63}[data-thema=blauw] .dop text{fill:#1c3a63}
-[data-thema=blauw] .kaart{background:linear-gradient(#2b180e55,#1c3558f5 62%),url(tafel-licht.jpg) 50% 0/auto 62% no-repeat,#1c3558;border-color:#e0ac50}
+/* thema tussen licht en donker: goud en blauw van het embleem, bruin van het cafélogo */
+:root[data-thema=zand]{color-scheme:light;--green:#2b180e;--sub:#ecd5a6;--on:#fff3d9;--bg:#dfc08a;--ink:#13294a;--mut:#46432f;--line:#bd9b60;--card:#ecd3a5;--gold:#1f4478;--link:#1b3f70;--red:#8f1d16;--press:#f6e2b4;--mine:#f3dcab;--btn:#1f4478;--btnt:#fff3d9}[data-thema=zand] .foto{background:linear-gradient(#dfc08a00 35%,#dfc08a),linear-gradient(#2b180e33,#2b180e33),url(tafel-licht.jpg) 50% 0/cover}[data-thema=zand] .kaart{color:#fff3d9;--ink:#fff3d9;--mut:#d3d6d6;--link:#f6cc7c;--sub:#ecd5a6}[data-thema=zand] nav{--mut:#d3d6d6;--link:#f6cc7c}[data-thema=zand] ::placeholder{color:var(--mut)}[data-thema=zand] .hero:not(:has(.logo)) p{color:var(--mut)}[data-thema=zand] .hero:not(:has(.logo)){color:var(--ink)}[data-thema=zand] .back{color:#ecd5a6}[data-thema=zand] .hero:has(.logo){--link:#f6cc7c}
+[data-thema=zand] .merk{content:url(schild.png);filter:drop-shadow(0 3px 10px #0009)}[data-thema=zand] .hero:has(.logo){background:#2b180e}[data-thema=zand] .logo{content:url(cafe.jpg)}
+[data-thema=zand] nav{background:#2b180e;border-color:#6b4119}[data-thema=zand] #t{background:#2b180e;color:#fff3d9}[data-thema=zand] .lp.af{background:#d3b076}
+[data-thema=zand] .dop>path{fill:#1c3a63}[data-thema=zand] .dop text{fill:#1c3a63}[data-thema=zand] nav .tel{background:#e0ac50;color:#1a1a1a}[data-thema=zand] main .tel{color:#fff3d9}
+[data-thema=zand] .kaart{background:linear-gradient(#2b180eb8,#1c3558f5 62%),url(tafel-licht.jpg) 50% 0/auto 62% no-repeat,#1c3558;border-color:#e0ac50;--gold:#e0ac50}
