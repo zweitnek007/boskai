@@ -157,6 +157,26 @@ const cur={wedstrijd:'agenda',stemming:'agenda',uitslag:'agenda',live:'agenda',n
 const go=h=>{if(location.hash==='#'+h)draw(1);else location.hash=h};
 const klein=(f,max,lim)=>new Promise((g,n)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);for(let m=max,q=.8;m>80;m*=.8,q=.72){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<lim)return g(d)}n(new Error('Deze foto is te groot.'))};im.onerror=()=>n(new Error('Deze foto kan niet worden geopend.'));im.src=u});
 
+// ---------- profielfoto bijsnijden: schuiven, knijpen of de schuif gebruiken ----------
+function snij(f){return new Promise((klaar,mis)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);mis(new Error('Deze foto kan niet worden geopend.'))};
+im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),b=document.createElement('canvas');b.width=Math.max(1,Math.round(im.width*k));b.height=Math.max(1,Math.round(im.height*k));b.getContext('2d').drawImage(im,0,0,b.width,b.height);URL.revokeObjectURL(u);
+const N=600,vul=N/Math.min(b.width,b.height),heel=N/Math.max(b.width,b.height),max=vul*5;let z=vul,x=N/2,y=N/2,uit=null;
+const dl=document.createElement('dialog');dl.className='snij';dl.setAttribute('aria-label','Foto bijstellen');dl.innerHTML=`<h2>Foto bijstellen</h2><p>Schuif je gezicht in het midden. Zoom met twee vingers of met de knoppen.</p><canvas id="sc" width="${N}" height="${N}" tabindex="0" aria-label="Foto, verschuiven met slepen of de pijltjestoetsen"></canvas><div class="zoom"><button type="button" data-z="-1" aria-label="Uitzoomen">−</button><input type="range" id="sz" min="0" max="100" aria-label="Zoom"><button type="button" data-z="1" aria-label="Inzoomen">+</button></div><div class="two"><button type="button" class="btn alt" data-s="nee">Annuleren</button><button type="button" class="btn" data-s="ja">Opslaan</button></div>`;
+document.body.append(dl);const c=dl.querySelector('canvas'),g=c.getContext('2d'),sl=dl.querySelector('#sz'),pos=v=>Math.log(v/heel)/Math.log(max/heel)*100;
+// x en y zijn het midden van de foto in het kader; de foto kan er niet uit schuiven
+const klem=()=>{for(const[h,v]of[[b.width*z/2,'x'],[b.height*z/2,'y']]){const lo=Math.min(h,N-h),hi=Math.max(h,N-h);if(v==='x')x=Math.min(hi,Math.max(lo,x));else y=Math.min(hi,Math.max(lo,y))}};
+const teken_=(q,m)=>{q.fillStyle='#1a1a1a';q.fillRect(0,0,m,m);const e=m/N;q.imageSmoothingQuality='high';q.drawImage(b,(x-b.width*z/2)*e,(y-b.height*z/2)*e,b.width*z*e,b.height*z*e)};
+const toonF=()=>{klem();teken_(g,N);g.save();g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.rect(0,0,N,N);g.moveTo(N-6,N/2);g.arc(N/2,N/2,N/2-6,0,Math.PI*2);g.fill('evenodd');g.restore();g.strokeStyle='#e2a63a';g.lineWidth=6;g.beginPath();g.arc(N/2,N/2,N/2-6,0,7);g.stroke();sl.value=pos(z)};
+const zoom=(n,px=N/2,py=N/2)=>{n=Math.min(max,Math.max(heel,n));x=px+(x-px)*n/z;y=py+(y-py)*n/z;z=n;toonF()};
+const pp=new Map,plek=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)/q.width*N,(e.clientY-q.top)/q.height*N]};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pp.set(e.pointerId,plek(e))};c.onpointerup=c.onpointercancel=e=>pp.delete(e.pointerId);
+c.onpointermove=e=>{if(!pp.has(e.pointerId))return;const o=pp.get(e.pointerId),n=plek(e);if(pp.size===1){x+=n[0]-o[0];y+=n[1]-o[1];pp.set(e.pointerId,n);toonF()}else{const a=[...pp].find(([i])=>i!==e.pointerId)[1],af=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])||1;x+=(n[0]-o[0])/2;y+=(n[1]-o[1])/2;pp.set(e.pointerId,n);zoom(z*af(n,a)/af(o,a),(n[0]+a[0])/2,(n[1]+a[1])/2)}};
+c.onwheel=e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.1:1/1.1),...plek(e))};
+c.onkeydown=e=>{const w={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key];if(w){e.preventDefault();x+=w[0];y+=w[1];toonF()}};
+sl.oninput=()=>zoom(heel*(max/heel)**(sl.value/100));
+dl.onclick=e=>{const q=e.target.closest('button')?.dataset;if(q?.z)zoom(z*(q.z>0?1.15:1/1.15));if(q?.s){if(q.s==='ja')for(let m=420,kw=.85;m>80;m*=.85,kw=.75){const o=document.createElement('canvas');o.width=o.height=Math.round(m);teken_(o.getContext('2d'),o.width);uit=o.toDataURL('image/jpeg',kw);if(uit.length<140000)break}dl.close()}};
+dl.onclose=()=>{dl.remove();klaar(uit)};dl.showModal();toonF()};im.src=u})}
+
 // ---------- knoppen ----------
 const setPres=async(m,p,s)=>{s?await ok(db.from('attendance').upsert({match_id:m,player_id:p,status:s},{onConflict:'match_id,player_id'})):await ok(db.from('attendance').delete().eq('match_id',m).eq('player_id',p));await L.att();draw()};
 // Een update zonder rechten geeft geen fout maar nul rijen, dus dat controleren we zelf
@@ -188,7 +208,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset;if(d.b)U.b[d.b]=e
 document.addEventListener('focusout',()=>setTimeout(()=>{if(U.later&&!typt())draw()},400));
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='af'){U.af=t.value;t.blur();draw()}else if(d.p)doe(()=>setPres(d.id,d.p,t.value),'',1);
 else if(d.rol)doe(async()=>{await ok(db.rpc('set_role',{p:d.rol,r:t.value}));await L.players();draw()},'Rol aangepast.');
-else if(t.id==='kf'&&t.files[0])doe(async()=>{await ok(db.rpc('set_photo',{p:d.id,d:await klein(t.files[0],420,140000)}));await L.players();draw(1)},'Foto staat op de kaart.');
+else if(t.id==='kf'&&t.files[0]){const f=t.files[0],id=d.id;t.value='';snij(f).then(x=>x&&doe(async()=>{await ok(db.rpc('set_photo',{p:id,d:x}));await L.players();draw(1)},'Foto staat op de kaart.',1)).catch(x=>toast(msg(x)))}
 else if(t.id==='cf'&&t.files[0])doe(async()=>stuur((U.b.ci||'').trim(),await klein(t.files[0],900,240000)))});
 const stuur=async(body,image)=>{await ok(db.from('messages').insert({room:U.room,player_id:C.me.id,body,...(image?{image}:{})}));U.b.ci='';await L.msgs();draw()};
 const leegB=k=>{for(const x in U.b)if(x[0]===k&&x!=='ci'&&x!=='co')delete U.b[x]};
