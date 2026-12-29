@@ -67,3 +67,9 @@ main,#t{zoom:var(--l,1.14)}#t{bottom:78px}nav a{font-size:14px;min-height:64px}
 .sm,label,.pt small,.msg small,.msg b,.cijf,.mini,.kt,.par,.day,th,td,.ls small{font-size:15px}.pt small,.day,.cijf,.mini{font-size:14px}.mini b{font-size:16px}
 .ls small{display:block;font-weight:400;color:var(--mut)}.tg{grid-column:2/-1;color:var(--mut);font-size:15px}.lp h2+label{margin-top:10px}.lp:last-of-type{margin-bottom:14px}summary{min-height:44px;cursor:pointer;color:var(--link);font-weight:600}
 @media(max-width:400px){.ls{gap:7px}.ls button{width:50px;height:54px}.ls b{width:42px;font-size:30px}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:4px}}
+.rs{margin:0 0 16px}.wt{margin:4px 0 0;color:var(--link);font-size:15px}.wk{display:flex;flex-wrap:wrap;gap:0 18px}.wk .tekstknop{font-size:15px}
+/* Retro: crème, donkerblauw en rood van het ronde logo */
+:root[data-thema=retro]{color-scheme:light;--bg:#faebd0;--ink:#14263d;--mut:#4a586b;--line:#d8c39b;--card:#fff7e6;--green:#14263d;--gold:#c9302a;--link:#ae2620;--red:#ae2620;--sub:#f3dfba;--on:#fff7e6;--press:#f2c65a;--mine:#f5d990;--btn:#c9302a;--btnt:#fff7e6}
+[data-thema=retro] .foto{background:var(--bg)!important}[data-thema=retro] .hero{background:var(--bg);color:var(--ink)}[data-thema=retro] .hero p{color:var(--mut)}[data-thema=retro] :is(.merk,.logo){content:url(retro.png)}
+[data-thema=retro] .kaart{color:#fff7e6;--ink:#fff7e6;--mut:#d9cbb0;--link:#f2c65a;--sub:#f3dfba;border-color:#c9302a;outline-color:#f3dfba66;background:linear-gradient(#14263d66,#14263df5 62%),url(tafel-rood.jpg) 50% 0/auto 62% no-repeat,#14263d}
+[data-thema=retro] .lp.af{background:#f3e0bb}[data-thema=retro] #t{background:#14263d;color:#fff7e6}
