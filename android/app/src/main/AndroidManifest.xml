@@ -6,7 +6,7 @@
     <application android:label="TVC Boskai" android:icon="@mipmap/icoon" android:theme="@style/Boskai" android:allowBackup="false" android:usesCleartextTraffic="false">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
         <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:resource="@string/app_url"/>
+            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/app_url"/>
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/balk"/>
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/balk"/>
             <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="customtabs"/>

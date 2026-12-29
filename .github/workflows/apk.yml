@@ -48,4 +48,8 @@ jobs:
           (cd android && gradle assembleRelease --no-daemon -Psite="https://$EIG.github.io" -Ppad="/${GITHUB_REPOSITORY#*/}/" -PnrVersie="$GITHUB_RUN_NUMBER")
           cp android/app/build/outputs/apk/release/app-release.apk boskai.apk
           $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs boskai.apk
+          # Het startadres moet als waarde in de app staan, anders opent Chrome een voorbeeldpagina
+          A=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2
+          $A dump xmltree --file AndroidManifest.xml boskai.apk | grep -A1 'DEFAULT_URL' | tee /dev/stderr | grep -q ':value('
+          $A dump resources boskai.apk | grep -A1 'string/app_url' | tee /dev/stderr | grep -q "https://$EIG.github.io/"
           gh release create "v$GITHUB_RUN_NUMBER" boskai.apk --title "Boskai app $GITHUB_RUN_NUMBER" --notes "Download boskai.apk op je Android-telefoon. Chrome moet op de telefoon staan." --latest
