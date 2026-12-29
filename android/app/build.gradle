@@ -27,4 +27,4 @@ android {
     buildFeatures { resValues true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
