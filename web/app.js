@@ -90,7 +90,7 @@ const naam=id=>id===C.me.id?`<span class="me">${esc(nm(id))} (jij)</span>`:esc(n
 function eff(o){const no=n=>pres(o.match_id,n)==='nee'||!P(n)?.active,q=o.reserves.filter(n=>!no(n)),sw=[],p=o.games.map(k=>k.map(n=>{if(!no(n))return n;const r=q.shift();sw.push([n,r]);return r||null}));return{p,r:q,sw}}
 function stat(id){let g=0,w=0,l=0;const W={},v=[];C.matches.forEach(m=>{if(!m.games||!m.lineup)return;const k=kant(m);m.lineup.forEach((c,i)=>{if(!c.includes(id)&&!m.subs?.[i]?.some(w=>w.in===id))return;const u=pt(m.games[i][k],m.games[i][1-k]),x=c.includes(id)&&c.find(y=>y!==id);g++;v.push('VGW'[u]);if(u===2)w++;if(u===1)l++;if(x){const r=W[x]??=[x,0,0];r[1]++;if(u===2)r[2]++}})});const ps=Object.values(W).sort((a,b)=>(b[1]>1)-(a[1]>1)||b[2]/b[1]-a[2]/a[1]||b[1]-a[1]);return{g,w,l,v:v.slice(-5),pc:g?(2*w+l)/(2*g):0,ps,best:ps[0]&&ps[0][2]?nm(ps[0][0]):''}}
 
-const pushStop=async()=>{const x=await subNu();if(x){await ok(db.rpc('push_off',{e:x.endpoint}));await x.unsubscribe()}U.pushAan=false;U.pushVan=null};
+const pushStop=async()=>{const x=await subNu();if(x){await ok(db.rpc('push_off',{e:x.endpoint}));await x.unsubscribe()}zetOnt('');U.pushAan=false;U.pushVan=null};
 
 // ---------- bouwstenen ----------
 const top_=(t,s,b)=>`<div class="top"><div class="in">${b?`<button class="back" data-go="${b}">‹ Terug</button>`:''}<h1>${t}</h1>${s?`<p style="margin:4px 0 0;color:var(--sub)">${s}</p>`:''}</div></div>`,wrap=h=>`<div class="in" style="padding-top:18px">${h}</div>`;
@@ -196,6 +196,9 @@ dl.onclose=()=>{dl.remove();klaar(uit)};dl.showModal();toonF()};im.src=u})}
 const inApk=/; wv\)/.test(navigator.userAgent),iPhone=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,losApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const kanM=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const SOORT=[['stemmen','Stemmen en opstelling'],['invallen','Aanwezigheid en invallen'],['live','Live en uitslagen'],['training','Training'],['prive','Privéberichten']];
+// Op dit toestel onthouden dat meldingen aan staan. Android geeft de toestemming pas even na het opstarten door.
+const zetOnt=v=>{try{v?localStorage.setItem('boskai-push',v):localStorage.removeItem('boskai-push')}catch(e){}},ontH=()=>{try{return!!C.me&&localStorage.getItem('boskai-push')===C.me.id}catch(e){return false}};
+const abonneer=async()=>{const g=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const k=U.push.key.replace(/-/g,'+').replace(/_/g,'/'),b=Uint8Array.from(atob(k),c=>c.charCodeAt(0));const x=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b});await bewaarSub(x);U.pushAan=true;U.pushVan=C.me.id;zetOnt(C.me.id)};
 const subNu=async()=>kanM()?(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()??null:null;
 const bewaarSub=async x=>{const j=x.toJSON();await ok(db.rpc('push_save',{e:j.endpoint,k:j.keys.p256dh,a:j.keys.auth}))};
 // ---------- toernooien: begin, eind, naam, plaats, land, uitleg, link ----------
@@ -258,16 +261,21 @@ const trHome=()=>{if(U.geentr||!C.train)return'';const w=woens(1)[0],d=dagS(w),a
 const setTr=(d,status,tot)=>doe(async()=>{await ok(db.from('training').upsert({day:d,player_id:C.me.id,status,tot:status==='nee'?null:tot||null},{onConflict:'day,player_id'}));await L.train();draw()},'',1);
 V.training=()=>{if(U.geentr||!C.train)return V.agenda();return top_('Training','Elke woensdag vanaf 19:00 in Café Boskai','agenda')+wrap(woens(4).map(w=>{const d=dagS(w),a=trAf(d),l=trD(d),R=[...TOT,'einde'],u=t=>t.tot?R.indexOf(t.tot):-1,rijT=k=>l.filter(t=>t.status===k).sort((x,y)=>u(y)-u(x)||nm(x.player_id).localeCompare(nm(y.player_id),'nl')).map(t=>`<div class="trr"><span>${naam(t.player_id)}<small>${P(t.player_id).team}</small></span><b>${totT(t.tot)}</b></div>`).join(''),mi=rijT('misschien'),ne=l.filter(t=>t.status==='nee');
 return`<section class="lp"><div class="row"><h2 class="g">${dt(w,{weekday:'long',day:'numeric',month:'long'})}</h2>${a?'':`<b>${trN(d)}</b>`}</div>${a?`<p class="fout">Gaat niet door${a.reden?': '+esc(a.reden):''}.</p>${mag()?`<button class="tekstknop" data-a="traan" data-d="${d}">Toch wel training</button>`:''}`:`${segTr(d)}${totK(d)}${rijT('ja')||'<p class="mut">Nog niemand aangemeld.</p>'}${mi?`<p class="mut" style="margin:14px 0 0">Misschien</p>${mi}`:''}${ne.length?`<p class="mut" style="margin:14px 0 0">Komt niet: ${ne.map(t=>esc(nm(t.player_id))).join(', ')}</p>`:''}${mag()?(U.traf===d?`<form id="ft_" data-d="${d}" class="zk"><label for="trr_">Reden (mag leeg blijven)<input id="trr_" maxlength="80" autocomplete="off" placeholder="Bijvoorbeeld: café gesloten"></label><div class="two"><button class="btn">Afgelasten</button><button type="button" class="btn alt" data-a="traf" data-d="">Terug</button></div></form>`:`<button class="tekstknop" data-a="traf" data-d="${d}">Training gaat niet door</button>`):''}`}</section>`}).join(''))};
-L.push=async()=>{const{data,error}=await db.rpc('push_status');U.push=error||!data?null:data;if(!U.push?.key)return;try{const x=await subNu();U.pushAan=!!x&&Notification.permission==='granted';if(U.pushAan&&U.pushVan!==C.me.id){await bewaarSub(x);U.pushVan=C.me.id}}catch(e){U.pushAan=false}};
+L.push=async()=>{const{data,error}=await db.rpc('push_status');if(error||!data){U.push=null;return}
+if(data.key)try{const x=await subNu(),p=Notification.permission;if(x&&p!=='denied'){if(U.pushVan!==C.me.id){await bewaarSub(x);U.pushVan=C.me.id}zetOnt(C.me.id);U.pushAan=true}else{U.pushAan=false;if(p==='granted'&&ontH()){U.push=data;await abonneer()}}}catch(e){U.pushAan=false}U.push=data};
+// Nog eens kijken als de toestemming later binnenkomt
+for(const t of[3000,8000,20000])setTimeout(()=>{if(C.me&&ontH()&&!U.pushAan)ververs('push')},t);
+try{navigator.permissions?.query({name:'notifications'}).then(q=>q.onchange=()=>C.me&&ververs('push')).catch(()=>{})}catch(e){}
 const pushKnop='<button class="btn" data-a="pushaan">Meldingen aanzetten</button>';
 function meldingen(){if(!U.push?.key)return'';const h='<h2>Meldingen</h2>';
 if(inApk)return h+'<p>In de APK werken meldingen niet. Open de app in Chrome en kies in het menu <b>App installeren</b>, dan werken ze wel.</p>';
 if(iPhone&&!losApp)return h+'<p>Op een iPhone werken meldingen alleen vanaf het beginscherm. Tik in Safari op de deelknop, kies <b>Zet op beginscherm</b> en open de app daarna met het nieuwe icoon.</p>';
 if(!kanM())return h+'<p>Deze browser kan geen meldingen ontvangen. Probeer het in Chrome.</p>';
 if(Notification.permission==='denied')return h+'<p>Meldingen zijn geblokkeerd voor deze app. Zet ze aan in de instellingen van je telefoon of browser en open de app opnieuw.</p>';
+if(!U.pushAan&&ontH())return h+`<p>Meldingen stonden aan, maar je telefoon geeft de toestemming nu niet door. Meestal herstelt dit zichzelf binnen een halve minuut.</p>${pushKnop}<p class="sm mut" style="margin-top:10px">Blijft dit staan? Stuur een schermfoto naar het bestuur. Code: ${Notification.permission}${losApp?'-app':'-browser'}</p>`;
 if(!U.pushAan)return h+`<p>Krijg bericht als er een opstelling klaarstaat, als je invalt of als de wedstrijd begint.</p>${pushKnop}`;
 return h+`<p class="mut sm">Aan op dit toestel. Kies wat je wilt ontvangen.</p>${SOORT.filter(([k])=>!(k==='training'&&U.geentr||k==='prive'&&U.geendm)).map(([k,l])=>{const a=!U.push.uit.includes(k);return`<div class="mk"><span>${l}</span><button role="switch" aria-checked="${a}" aria-label="${l}" class="sw" data-a="pref" data-k="${k}" data-v="${a?0:1}"></button></div>`}).join('')}<div class="two" style="margin-top:14px"><button class="btn alt" data-a="pushtest">Stuur een test</button><button class="btn alt" data-a="pushuit">Uitzetten</button></div>`}
-const tipM=()=>{if(!U.push?.key||U.pushAan||inApk||!kanM()||iPhone&&!losApp||Notification.permission!=='default')return'';try{if(localStorage.getItem('boskai-tip'))return''}catch(e){}return`<div class="note"><p><b>Wil je een seintje krijgen?</b></p><p>Bijvoorbeeld als je kunt stemmen of moet invallen.</p>${pushKnop}<button class="tekstknop" data-a="tipweg">Niet nu</button></div>`};
+const tipM=()=>{if(!U.push?.key||U.pushAan||inApk||!kanM()||iPhone&&!losApp||Notification.permission!=='default'||ontH())return'';try{if(localStorage.getItem('boskai-tip'))return''}catch(e){}return`<div class="note"><p><b>Wil je een seintje krijgen?</b></p><p>Bijvoorbeeld als je kunt stemmen of moet invallen.</p>${pushKnop}<button class="tekstknop" data-a="tipweg">Niet nu</button></div>`};
 
 // ---------- knoppen ----------
 const setPres=async(m,p,s)=>{s?await ok(db.from('attendance').upsert({match_id:m,player_id:p,status:s},{onConflict:'match_id,player_id'})):await ok(db.from('attendance').delete().eq('match_id',m).eq('player_id',p));await L.att();draw()};
@@ -277,7 +285,7 @@ const A={
 tr:e=>setTr(e.d,e.v,trIk(e.d)?.tot),
 traf(e){U.traf=e.d;draw()},
 traan:e=>doe(async()=>{await ok(db.from('training_off').delete().eq('day',e.d));await L.train();draw()},'De training gaat weer door.'),
-pushaan:()=>doe(async()=>{const t=await Notification.requestPermission();if(t!=='granted'){draw();throw new Error('Je hebt meldingen niet toegestaan.')}const g=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const k=U.push.key.replace(/-/g,'+').replace(/_/g,'/'),b=Uint8Array.from(atob(k),c=>c.charCodeAt(0));const x=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b});await bewaarSub(x);U.pushAan=true;U.pushVan=C.me.id;draw()},'Meldingen staan aan.'),
+pushaan:()=>doe(async()=>{const t=await Notification.requestPermission();if(t!=='granted'){draw();throw new Error('Je hebt meldingen niet toegestaan.')}await abonneer();draw()},'Meldingen staan aan.'),
 pushuit:()=>doe(async()=>{await pushStop();draw()},'Meldingen staan uit op dit toestel.'),
 pref:e=>doe(async()=>{await ok(db.rpc('push_pref',{k:e.k,aan:e.v==='1'}));await L.push();draw()}),
 pushtest:()=>doe(async()=>{await ok(db.rpc('push_test'))},'Onderweg. Hij komt meestal binnen een paar seconden.'),
