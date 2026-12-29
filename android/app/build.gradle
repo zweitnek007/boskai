@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'nl.tvcboskai.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'nl.tvcboskai.app'
+        minSdk 24
+        targetSdk 34
+        versionCode((project.findProperty('nrVersie') ?: '1').toInteger())
+        versionName "1.${project.findProperty('nrVersie') ?: '0'}"
+        buildConfigField 'String', 'APP_URL', "\"${project.findProperty('appUrl') ?: 'https://example.com/'}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
