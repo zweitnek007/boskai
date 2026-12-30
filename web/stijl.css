@@ -123,3 +123,4 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--card);border:1px
 @media(max-width:800px){.tvg{grid-template-columns:1fr}.tv{padding:14px}.tv header{flex-wrap:wrap}.tv header img{height:52px}.tv h1{font-size:26px}.tv .klk{font-size:28px}}
 main .tst{margin-bottom:14px}.mt em{line-height:1.5}
 .qr{display:block;width:min(100%,280px);margin:6px auto 16px;border-radius:10px}.tvq{display:flex;align-items:center;gap:18px;margin-top:22px}.tvq .qr{width:170px;margin:0;flex:none}.tvq p{font-size:21px;margin:0}.note.beurt{border:2px solid var(--gold);background:var(--press)}.bt{font-size:20px;text-align:center}.bt b{font-size:22px}div.rg{cursor:default}
+.rg.vv .g,.mt .vv{text-decoration:line-through;opacity:.6}.btn.rood{color:var(--red);border-color:var(--red)}

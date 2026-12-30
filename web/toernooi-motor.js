@@ -13,9 +13,10 @@ const ronde=n=>n===2?'Finale':n===4?'Halve finale':n===8?'Kwartfinale':n===16?'A
 function bouw(o,n,rondes,R){
  const M=[],K={},sec=[];
  const nieuw=(k,sa,sb,x)=>{const m={k,sa,sb,...x};M.push(m);K[k]=m;return m};
- const val=m=>{if(m.v)return m;m.v=1;const a=m.sa(),b=m.sb();m.A=a?.z??null;m.B=b?.z??null;m.klaar=false;m.auto=false;m.w=m.l=null;
+ const val=m=>{if(m.v)return m;m.v=1;const a=m.sa(),b=m.sb();m.A=a?.z??null;m.B=b?.z??null;m.klaar=m.auto=m.weg=false;m.w=m.l=null;
   if(a&&b){m.vanaf=Math.max(a.t,b.t);if(!a.z.length||!b.z.length){m.auto=m.klaar=true;m.t=m.vanaf;m.w=a.z.length?a.z:b.z;m.l=VRIJ}
-   else{const r=R[m.k];if(r&&(r.a!==r.b||m.gelijk)){m.a=r.a;m.b=r.b;m.t=r.t;m.klaar=true;if(r.a>r.b){m.w=a.z;m.l=b.z}else if(r.b>r.a){m.w=b.z;m.l=a.z}}}}
+   else{const r=R[m.k];if(r?.s){if(m.ko?r.s!=='x':r.s==='x'){m.klaar=m.weg=true;m.t=r.t;if(m.ko){m.w=r.s==='a'?a.z:b.z;m.l=r.s==='a'?b.z:a.z}}} // verwijderd: telt niet mee, in de knock-out gaat één kant door
+    else if(r&&(r.a!==r.b||m.gelijk)){m.a=r.a;m.b=r.b;m.t=r.t;m.klaar=true;if(r.a>r.b){m.w=a.z;m.l=b.z}else if(r.b>r.a){m.w=b.z;m.l=a.z}}}}
   return m};
  const win=m=>()=>{val(m);return m.klaar?{z:m.w,t:m.t}:null},ver=m=>()=>{val(m);return m.klaar?{z:m.l,t:m.t}:null};
  const zaai=s=>{const S=macht(s.length);return plek(S).map(i=>s[i]||leeg)};
@@ -37,7 +38,7 @@ function bouw(o,n,rondes,R){
   const b=ko(zaai(s),p,og),d=derde(b.kol,p,og+b.kol.length*2-3);sec.push({t:titel||'Schema',kol:b.kol});
   const f=b.kol.filter(x=>!x.los).pop().m[0];return()=>[b.w,ver(f),...(d?[win(d),ver(d)]:[])]};
  const tel=(ids,ms,per)=>{const T=new Map(ids.map(i=>[i,{i,g:0,w:0,l:0,v:0,voor:0,tegen:0,p:0,teg:[]}]));
-  ms.forEach(m=>{val(m);if(!m.klaar)return;if(m.auto){if(m.w.length&&!per)m.w.forEach(i=>{const r=T.get(i);if(r){r.g++;r.w++;r.p+=2;r.vrij=true}});return}
+  ms.forEach(m=>{val(m);if(!m.klaar||m.weg)return;if(m.auto){if(m.w.length&&!per)m.w.forEach(i=>{const r=T.get(i);if(r){r.g++;r.w++;r.p+=2;r.vrij=true}});return}
    [[m.A,m.B,m.a,m.b],[m.B,m.A,m.b,m.a]].forEach(([z,x,a,b])=>z.forEach(i=>{const r=T.get(i);if(!r)return;r.g++;r.voor+=a;r.tegen+=b;r.teg.push(...x);if(a>b){r.w++;r.p+=2}else if(a===b){r.l++;r.p++}else r.v++}))});
   const l=[...T.values()];l.forEach(r=>{r.ds=r.voor-r.tegen;r.pc=r.g?r.p/(2*r.g):0;r.bh=r.teg.reduce((s,i)=>s+(T.get(i)?.p||0),0)});return l};
  const rijen=(l,ms,s)=>{const on=(a,b)=>{const m=ms.find(m=>m.klaar&&!m.auto&&(m.A[0]===a.i&&m.B[0]===b.i||m.A[0]===b.i&&m.B[0]===a.i));return m&&m.w?(m.w[0]===a.i?-1:1):0};
@@ -118,12 +119,13 @@ function koppels(o,s){const st=x=>x.s??.45;let E;
 const teams=(o,s)=>['mdyp','lms'].includes(o.v)||o.team==='enkel'?s:Math.floor(s/2);
 const geldig=(o,m,a,b)=>{if(![a,b].every(x=>Number.isInteger(x)&&x>=0&&x<=99))return false;const f=m.ko,sets=f?o.setsF:o.sets;if(sets>1){const d=(sets+1)/2;return Math.max(a,b)===d&&a!==b}if(o.spel==='tijd')return a!==b||!!m.gelijk;const d=f?o.doelF||o.doel:o.doel;return a===d&&b<d||b===d&&a<d||!!m.gelijk&&d>1&&a===d-1&&b===d-1};
 const doel=(o,m)=>{const s=m.ko?o.setsF:o.sets;return s>1?(s+1)/2:m.ko?o.doelF||o.doel:o.doel};
-// Mag deze uitslag nog veranderen zonder dat al gespeelde partijen andere teams krijgen?
-function mag(o,n,rondes,R,k,nw){const v=bouw(o,n,rondes,R),R2={...R};if(nw)R2[k]={...nw,t:R[k]?.t??Infinity};else delete R2[k];const w=bouw(o,n,rondes,R2),zo=z=>JSON.stringify(z);
- if(o.v==='lms'&&v.K[k]?.rn<rondes.length)return false;if(!nw&&v.K[k]?.rn<rondes.length)return false;
- return v.echt.every(m=>m.k===k||!m.klaar||zo([m.A,m.B])===zo([w.K[m.k]?.A,w.K[m.k]?.B])&&!!w.K[m.k]?.klaar)}
+// Wat verandert er mee als deze uitslag verandert of verdwijnt? nw = {a,b,s} of null. Latere partijen met andere teams vervallen.
+function gevolg(o,n,rondes,R,k,nw){const v=bouw(o,n,rondes,R),R2={...R},weg=[],zo=m=>JSON.stringify([m?.A,m?.B]),rn=v.K[k]?.rn;let r=rondes;
+ if(nw)R2[k]={...nw,t:R[k]?.t??1e9};else delete R2[k];
+ if(o.v==='lms'&&rn&&rn<rondes.length){r=rondes.slice(0,rn);for(const q of Object.keys(R2))if(+q.match(/^R(\d+)-/)?.[1]>rn){delete R2[q];weg.push(q)}}
+ for(;;){const w=bouw(o,n,r,R2),fout=Object.keys(R2).filter(q=>q!==k&&(!w.K[q]?.klaar||w.K[q].auto||zo(v.K[q])!==zo(w.K[q])));if(!fout.length)return{R:R2,rondes:r,weg};fout.forEach(q=>{delete R2[q];weg.push(q)})}}
 // Hoe lang duurt het? Speel het hele toernooi een keer na met willekeurige uitslagen
 function schat(o,n){const R={},r=[];let t=1,p=0,sl=0;if(n<2)return null;for(let x=0;x<3000;x++){let b=bouw(o,n,r,R);if(b.klaar)return{partijen:b.echt.length,min:Math.round(sl*(o.min||10)/5)*5};if(b.nieuweRonde){const l=loting(o,n,r,R);if(!l)return null;r.push(l);continue}
   const nu=b.tafels.filter(Boolean);if(!nu.length)return null;sl++;nu.forEach(m=>{const w=kans(2);R[m.k]={a:w?2:1,b:w?1:2,t:t++};p++})}return null}
-root.Motor={bouw,loting,koppels,teams,geldig,doel,mag,schat,hussel,kans};
+root.Motor={bouw,loting,koppels,teams,geldig,doel,gevolg,schat,hussel,kans};
 })(typeof window!=='undefined'?window:globalThis);
