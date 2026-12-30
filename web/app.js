@@ -30,7 +30,7 @@ live:async()=>{const V0='match_id,game,home,away,own,opp';let{data,error}=await 
 votes:async()=>{const ids=[...new Set(C.lineups.map(l=>l.match_id))].filter(i=>{const m=M(i);return m&&m.score_home==null});for(const i of ids)C.votes[i]=await ok(db.rpc('vote_result',{m:i}))||{total:0}}
 };
 const haal=(...k)=>Promise.all(k.map(x=>L[x]()));
-async function alles(){await L.players();if(!C.me)return;U.room||=C.me.team;U.af||=C.me.team;await haal('matches','lineups','att','standings','invites','msgs','live','push','train','dm','versl','online','tel',...(L.tn?['tn']:[]));await L.votes()}
+async function alles(){await L.players();if(!C.me)return;U.room||=C.me.team;U.af||=C.me.team;await haal('matches','lineups','att','standings','invites','msgs','live','push','train','dm','versl','online','tel',...(L.tn?['tn','film']:[]));await L.votes()}
 const typt=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');
 let wacht=new Set,wt;const ververs=k=>{wacht.add(k);clearTimeout(wt);wt=setTimeout(async()=>{const w=[...wacht];wacht=new Set;try{for(const x of w)await L[x]();if(w.includes('lineups')||w.includes('matches'))await L.votes();teken()}catch(e){}},250)};
 // Niet hertekenen terwijl iemand een formulier invult (chat mag wel, dat veld blijft bewaard)
@@ -219,6 +219,7 @@ return`<div class="tlk">${telM(c.tel)?`<a class="btn lnk" target="_blank" rel="n
 const telW=m=>{const h=telB(tegenstander(m),m);return h?`<h2>Captain van ${nb(tegenstander(m))}</h2>${h}`:''};
 // ---------- nieuw in de app: bestaande leden zien op Home wat erbij kwam. Nieuwste bovenaan, nummers nooit hergebruiken ----------
 const NIEUW=[
+[7,'🎬','Filmpje op de tv','Speel tijdens een toernooi een filmpje van je telefoon af op het grote scherm.','toernooi',()=>!!U.film_],
 [6,'📞','Captain tegenstander bereiken','Eén tik om te appen of bellen. Alleen captains en bestuur zien dit.','adressen',()=>telAan()],
 [5,'📺','Toernooi op de tv','Zet het toernooi met een code op een groot scherm. Je telefoon blijft vrij.','toernooi',()=>L.tn&&!U.geentn],
 [4,'🎲','Toernooi draaien','Kies een vorm, tik de spelers aan en de app loot, verdeelt de tafels en houdt alles bij. Gasten kijken mee via een QR-code.','toernooi',()=>L.tn&&!U.geentn],

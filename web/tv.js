@@ -21,6 +21,12 @@ const leeg=()=>{code='';t=null;ruw='';x.U={};ls('boskai-tv-t','');teken()};
 const kleur=k=>{document.documentElement.dataset.thema=['blauw','zand','retro'].includes(k)?k:'kurk'};kleur(ls('boskai-tv-kleur'));
 const toon=(c,p)=>{if(p.thema){kleur(p.thema);ls('boskai-tv-kleur',document.documentElement.dataset.thema);pas()}const v=p.vol===true,s=Math.min(120,Math.max(5,+p.sec||15));if(v!==vol||s!==sec){vol=v;sec=s;ls('boskai-tv-vol',v?'ja':'nee');ls('boskai-tv-sec',String(s));x.U.tvp=0;vorig='';if(t)teken();straks()}if(c!==code){code=c;t=null;ruw=''}ls('boskai-tv-t',c);haal()};
 
+// Filmpje over het hele scherm, altijd zonder geluid. Alleen links uit onze eigen opslag
+let fv,fw;const filmWeg=()=>{clearTimeout(fw);if(fv){fv.onerror=fv.onended=fv.onplaying=null;fv.pause();fv.removeAttribute('src');fv.load();fv.remove();fv=null}};
+const film=p=>{if(typeof p.url!=='string'||p.url.indexOf(cfg.url+'/storage/v1/object/sign/tv/')!==0)return;filmWeg();const v=fv=document.createElement('video');let gemeld=false;const meld=e=>{if(!gemeld){gemeld=true;try{antw(e)}catch(f){}}};v.className='film';v.muted=v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.autoplay=true;v.loop=p.lus===true;
+v.onplaying=()=>{clearTimeout(fw);if(v.videoWidth)meld('ok');else{meld('mis');filmWeg()}};v.onerror=()=>{meld('mis');filmWeg()};v.onended=filmWeg;fw=setTimeout(()=>{meld('mis');filmWeg()},30000);v.src=p.url;document.body.appendChild(v);const q=v.play();if(q&&q.catch)q.catch(niks)};
+const antw=event=>zeg(top,'broadcast',{type:'broadcast',event,payload:{}});
+
 // Rechtstreekse lijn: de telefoon stuurt 'toon' of 'stop', wij antwoorden 'ok'
 let ws,klop,wacht=1000;const top='realtime:tv-'+nr;
 const zeg=(topic,event,payload)=>ws.send(JSON.stringify({topic,event,payload,ref:String(Date.now()),join_ref:topic===top?'1':null}));
@@ -28,7 +34,7 @@ const bel=()=>{ws=new WebSocket(cfg.url.replace(/^http/,'ws')+'/realtime/v1/webs
 ws.onopen=()=>{ws.send(JSON.stringify({topic:top,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}},ref:'1',join_ref:'1'}));clearInterval(klop);klop=setInterval(()=>{if(ws.readyState===1)zeg('phoenix','heartbeat',{})},25000)};
 ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(f){return}if(m.topic!==top)return;if(m.event==='phx_reply'&&m.ref==='1'){if(m.payload?.status==='ok'){lijn=true;wacht=1000;teken()}else ws.close()}
 else if(m.event==='phx_error'||m.event==='phx_close')ws.close();
-else if(m.event==='broadcast'){const p=m.payload||{},c=p.payload?.code;if(p.event==='toon'&&/^[0-9a-f]{16}$/.test(c))toon(c,p.payload);else if(p.event==='stop')leeg();else return;zeg(top,'broadcast',{type:'broadcast',event:'ok',payload:{}})}};
+else if(m.event==='broadcast'){const p=m.payload||{},c=p.payload?.code;if(p.event==='toon'&&/^[0-9a-f]{16}$/.test(c))toon(c,p.payload);else if(p.event==='stop'){filmWeg();leeg()}else if(p.event==='filmstop')filmWeg();else{if(p.event==='film')film(p.payload||{});return}antw('ok')}};
 ws.onclose=()=>{clearInterval(klop);lijn=false;if(!t)teken();setTimeout(bel,wacht);wacht=Math.min(wacht*2,30000)}};
 
 const wakker=()=>{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(niks)};
