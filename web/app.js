@@ -208,6 +208,7 @@ const bewaarSub=async x=>{const j=x.toJSON();await ok(db.rpc('push_save',{e:j.en
 const welkomG=()=>{try{return localStorage.getItem('boskai-welkom')===C.me.id}catch(e){return U.welkom}};
 // ---------- nieuw in de app: bestaande leden zien op Home wat erbij kwam. Nieuwste bovenaan, nummers nooit hergebruiken ----------
 const NIEUW=[
+[5,'📺','Toernooi op de tv','Zet het toernooi met een code op een groot scherm. Je telefoon blijft vrij.','toernooi',()=>L.tn&&!U.geentn],
 [4,'🎲','Toernooi draaien','Kies een vorm, tik de spelers aan en de app loot, verdeelt de tafels en houdt alles bij. Gasten kijken mee via een QR-code.','toernooi',()=>L.tn&&!U.geentn],
 [3,'🟢','Zien wie er online is','Een groene stip in de chat en bij Team. Liever niet? Zet het uit bij Profiel.','chat',()=>!U.geenon],
 [2,'🪪','Achternaam en stamnummer','Op je spelerskaart. Kijk even of die van jou kloppen.','profiel',()=>!U.geenan],
