@@ -1,5 +1,5 @@
 // Altijd eerst de nieuwste versie; zonder internet de bewaarde schermen
-const C='boskai-1',F=['./','app.js','toernooi.js','toernooi-motor.js','qr.js','stijl.css','config.js','kurk.png','tafel-rood.jpg'];
+const C='boskai-1',F=['./','app.js','toernooi.js','koning.js','toernooi-motor.js','qr.js','stijl.css','config.js','kurk.png','tafel-rood.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
