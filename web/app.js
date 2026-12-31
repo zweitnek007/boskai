@@ -190,7 +190,7 @@ return kopA+wrap(`${f}<form id="lg">${veld('em','E-mail','email','email')}${veld
 const lokaal=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
 const appje=(m,o)=>{const e=eff(o);return`Opstelling ${m.home} - ${m.away}\n${lang(m.d)}\n${adres(m.home)?adres(m.home)[0]+', '+adT(adres(m.home)):loc(m)}\n\n${e.p.map((k,i)=>`Partij ${i+1}: ${k.map(n=>n?nm(n):'open plek').join(' en ')}`).join('\n')}\nReserve: ${e.r.map(nm).join(', ')||'geen'}`};
 const NAV=[['home','Home','home'],['agenda','Agenda','cal'],['standen','Stand','stand'],['team','Team','team'],['chat','Chat','chat']];
-const route=()=>{const[v,...r]=(location.hash.slice(1)||'home').split('-');return[Object.hasOwn(V,v)?v:'home',r.join('-')]};
+const route=()=>{const[v,...r]=(location.hash.slice(1).split('~')[0]||'home').split('-');return[Object.hasOwn(V,v)?v:'home',r.join('-')]};
 function draw(top){U.later=false;let[v,id]=route();if(v==='home'&&C.me&&!U.herstel&&!welkomG())v='welkom';const y=$('#m').scrollTop,f=document.activeElement?.id,in_=C.me&&!U.herstel;$('#m').innerHTML=in_||['gast','koning','regels'].includes(v)&&V[v]?V[v](id):auth();$('#n').style.display=in_&&v!=='tv'?'':'none';
 const cur={wedstrijd:'agenda',stemming:'agenda',uitslag:'agenda',live:'agenda',namen:'agenda',adressen:'agenda',training:'agenda',toernooien:'agenda',speler:'team',beheer:'team',welkom:'home',prive:'chat',bericht:'chat',toernooi:'home',tnieuw:'home',tn:'home',koning:'home',regels:'home',profiel:'team'}[v]||v;if(in_)$('#n').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[d]}"/></svg>${l}${k==='chat'&&nieuwD()?`<i class="tel" aria-label="${nieuwD()} nieuwe privéberichten">${nieuwD()}</i>`:''}</a>`).join('');$('#m').scrollTop=(v==='chat'||v==='bericht')&&in_?1e6:top?0:y;if(!top&&(f==='ci'||f==='di'))$('#'+f)?.focus()}
 const go=h=>{if(location.hash==='#'+h)draw(1);else location.hash=h};
@@ -241,6 +241,7 @@ return`<div class="tlk">${telM(c.tel)?`<a class="btn lnk" target="_blank" rel="n
 const telW=m=>{const h=telB(tegenstander(m),m);return h?`<h2>Captain van ${nb(tegenstander(m))}</h2>${h}`:''};
 // ---------- nieuw in de app: bestaande leden zien op Home wat erbij kwam. Nieuwste bovenaan, nummers nooit hergebruiken ----------
 const NIEUW=[
+[11,'🔔','Nooit meer je beurt missen','Moet je spelen? De melding komt elke 30 seconden terug, tot je tikt op Ik kom eraan.','toernooi',()=>!!U.oproep_],
 [10,'🎨','De app is vernieuwd','Je profiel zit nu rechtsboven. Daar kies je ook tussen donker en licht.','profiel',()=>true],
 [9,'📖','Spelregels zoeken','Discussie aan tafel? Typ een woord of vraag en je ziet de regel in gewone taal.','regels',()=>true],
 [8,'👑','Koning van Boskai','Winnaar blijft staan, de rij schuift door. Ook gasten doen mee met een QR-code.','toernooi',()=>!!C.kts],
@@ -430,7 +431,7 @@ window.addEventListener('hashchange',()=>{if(/^#(access_token|error)/.test(locat
 async function start(){if(!klaar)return draw(1);
 db.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){U.herstel=true;sessie=s;setTimeout(()=>{history.replaceState(null,'',location.pathname);draw(1)},0)}else if(ev==='SIGNED_OUT'){sessie=null;leegB('d');C={...C,dm:[],online:[],tns:null,me:null,players:[],matches:[],lineups:[],att:[],msgs:[],live:[],invites:[],votes:{},foto:{},beeld:{}};U.room=U.af='';U.auth='in';kan&&db.removeChannel(kan);kan=null;setTimeout(()=>draw(1),0)}else if(s)sessie=s});
 try{const{data}=await db.auth.getSession();sessie=data.session;if(sessie){U.los=true;await alles();U.los=false;if(C.me)luister()}}catch(e){U.fout=msg(e)}draw(1)}
-const X_={ic,av,U,L,V,A,F,db,ok,doe,draw,go,esc,nm,P,mag,dt,dagS,top_,wrap,toast,route,stat,TEAMS,SOORT,ververs,abo,subNu,kanM,iPhone,get C(){return C}};window.Motor&&window.ToernooiSchermen?.(X_);window.KoningSchermen?.(X_);window.RegelsScherm?.(X_);
+const X_={ic,av,U,L,V,A,F,db,ok,doe,draw,go,esc,nm,P,mag,dt,dagS,top_,wrap,toast,route,stat,TEAMS,SOORT,ververs,abo,subNu,kanM,iPhone,get C(){return C}};window.Motor&&window.ToernooiSchermen?.(X_);window.KoningSchermen?.(X_);window.RegelsScherm?.(X_);window.OproepScherm?.(X_);
 start();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(typeof e.data?.hash==='string'&&/^[a-z0-9-]+$/.test(e.data.hash)){go(e.data.hash);bij()}});

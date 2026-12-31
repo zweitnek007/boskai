@@ -150,3 +150,9 @@ main .tst{margin-bottom:14px}.mt em{line-height:1.5}
 /* wedstrijdblok krimpt mee bij grote letters op een smal scherm */
 .wed{container-type:inline-size}.dl{padding-inline:clamp(6px,3cqi,12px);gap:clamp(4px,2cqi,8px)}.dl>div:not(.mid)>b{font-size:clamp(14px,4.8cqi,16px);overflow-wrap:break-word}.lg{width:clamp(48px,18cqi,64px);height:clamp(48px,18cqi,64px);font-size:clamp(16px,5.8cqi,20px)}.lg img{height:clamp(48px,19cqi,66px)}.mid b{font-size:clamp(26px,11cqi,38px)}.uitsl .mid b{font-size:clamp(30px,12.5cqi,44px)}.wed .seg button{font-size:clamp(14px,4.7cqi,16px);padding-inline:4px}
 .wed .seg button{flex:1 1 auto}[data-thema=club] .wed .seg{gap:6px;padding-inline:12px}.plek>span{flex:1}@media(max-width:400px){.ls{gap:4px}.lp{padding-inline:12px}}
+/* oproep: de kleuren van Harrie's kroonkurk, in beide versies gelijk */
+#roep{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:#8f1f22;color:#fff3d6;text-align:center;overflow-y:auto}
+#roep img{width:min(64vw,38vh,320px);flex:none;animation:schud 1.6s ease-in-out infinite}#roep p{margin:0}.ra{font-size:24px;font-weight:600;margin-top:10px!important;overflow-wrap:anywhere}#roep h1{font-size:clamp(30px,9.4vw,44px)}
+.rt{font:var(--vet) clamp(56px,20vw,92px)/1.1 var(--kop);color:#ffc94d}.rt.klein{font-size:clamp(30px,9vw,46px);overflow-wrap:anywhere}.rn{font-size:18px}
+#roep button{width:100%;max-width:460px;min-height:84px;margin-top:22px;flex:none;border:0;border-radius:var(--r);background:#ffc94d;color:#2a0c0d;font:var(--vet) 28px/1.1 var(--kop)}#roep button:active{filter:brightness(.9)}
+@keyframes schud{0%,55%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-5deg)}20%,40%{transform:rotate(5deg)}}
