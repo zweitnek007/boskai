@@ -85,7 +85,7 @@ window.RegelsScherm=x=>{'use strict';
 const{U,V,A,F,esc,top_,wrap,draw,go,route}=x,Z=window.RegelsZoeker,Q=['20 seconden','bal uit de tafel','wissel voor en achter','te weinig spelers','4-4 in de beker','stang ronddraaien'];
 const bron=r=>r.b.map(b=>`<a target="_blank" rel="noopener" href="${Z.B+b.d[1]}">${b.d[0]}, ${b.w} ${b.a}</a>`).join(' en ');
 const vol=r=>`<section class="rgl"><p class="ob">${esc(r.v)}</p><p class="rk">${esc(r.k)}</p>${r.u?`<p>${esc(r.u)}</p>`:''}<p class="sm mut">Bron: ${bron(r)}</p><a class="btn alt lnk" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`📖 ${r.v}\n${r.k}\n${r.u?r.u+'\n':''}Bron: ${r.b.map(b=>b.d[0]+', '+b.w+' '+b.a).join(' en ')}\n${new URL('.',location.href).href}#regels-${r.id}`)}">Deel in WhatsApp</a></section>`;
-const kort=r=>`<button class="wk" data-go="regels-${r.id}"><span class="g"><b>${esc(r.v)}</b><span>${esc(r.k)}</span></span><span aria-hidden="true">›</span></button>`;
+const kort=r=>`<button class="wk" data-go="regels-${r.id}"><span class="g"><b>${esc(r.v)}</b><span>${esc(r.k)}</span></span>${x.ic?.('gt','mut')||''}</button>`;
 const uit=()=>{const q=(U.b.rgq||'').trim();if(!q){const g=[...new Set(Z.R.map(r=>r.g))];return`<p class="ob">Vaak gezocht</p><div class="chips">${Q.map(z=>`<button data-a="rgq" data-v="${z}">${z}</button>`).join('')}</div>${g.map(n=>`<details class="rgd"><summary>${n}</summary>${Z.R.filter(r=>r.g===n).map(kort).join('')}</details>`).join('')}`}
 const l=Z.zoek(q);if(!l.length)return`<section class="rgl"><p class="rk">Hier vind ik geen regel over.</p><p>Probeer een ander woord, bijvoorbeeld "aftrap" of "wissel". Staat het echt niet in het reglement, dan beslist het bestuur van de ZOH. Op de avond zelf kun je de keurmeester bellen.</p></section>`;
 const m=l.slice(1).filter(z=>z.s>l[0].s*.45).slice(0,4);return vol(l[0].r)+(m.length?`<h2>Bedoelde je dit?</h2>${m.map(z=>kort(z.r)).join('')}`:'')};
@@ -94,4 +94,4 @@ return top_('Spelregels','Zoek op een woord of stel je vraag',los?'':'home')+wra
 const onder=()=>`<p class="sm mut" style="margin-top:26px">In gewone taal samengevat uit de reglementen van TVB ZOH, zoals ze op 31 december 2026 online stonden. Bij twijfel geldt het <a target="_blank" rel="noopener" href="https://www.tafelvoetbal.nl/documenten">officiële reglement</a>.</p>`;
 document.addEventListener('input',e=>{if(e.target.id!=='rgq')return;U.b.rgq=e.target.value;const u=document.getElementById('rgu');if(u)u.innerHTML=uit()});
 F.frg=()=>{const u=document.getElementById('rgu');if(u)u.innerHTML=uit()};A.rgq=e=>{U.b.rgq=e.v;draw()};
-x.regelKnop=()=>'<button class="btn alt" style="margin-top:12px" data-go="regels">📖 Spelregels zoeken</button>'};
+x.regelKnop=()=>'<button class="btn alt" style="margin-top:12px" data-go="regels">Spelregels zoeken</button>'};

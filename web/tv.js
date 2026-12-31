@@ -18,7 +18,7 @@ const straks=()=>{clearTimeout(wis);wis=setTimeout(()=>{if(t&&!soort&&!x.klaar(t
 const haal=async()=>{if(!code)return;const c=code;try{const r=await fetch(cfg.url+'/rest/v1/rpc/'+(soort?'kt_zie':'tn_gast'),{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(soort?{c,s:null}:{code:c})});if(!r.ok)throw 0;const d=await r.json();if(c!==code)return;net=true;if(soort){if(!d)return leeg();t=d;return void teken()}
 if(!d||Date.now()-new Date(d.gemaakt)>2*864e5)return leeg();const n=JSON.stringify(d);if(n!==ruw){ruw=n;t={...d,id:'tv',gast:true,ikke:'',link:c};const f=x.opTafel(t);if(f!==tafs){tafs=f;if(vol){x.U.tvp=0;vorig=''}}teken();straks();return}}catch(e){net=false}teken()};
 const leeg=()=>{code='';t=null;ruw='';x.U={};ls('boskai-tv-t','');soort='';ls('boskai-tv-s','');teken()};
-const kleur=k=>{document.documentElement.dataset.thema=['blauw','zand','retro'].includes(k)?k:'kurk'};kleur(ls('boskai-tv-kleur'));
+const kleur=k=>{document.documentElement.dataset.thema=['club','zand','retro'].includes(k)?'club':'score'};kleur(ls('boskai-tv-kleur'));
 const toon=(c,p)=>{if(p.thema){kleur(p.thema);ls('boskai-tv-kleur',document.documentElement.dataset.thema);pas()}const v=p.vol===true,s=Math.min(120,Math.max(5,+p.sec||15));if(v!==vol||s!==sec){vol=v;sec=s;ls('boskai-tv-vol',v?'ja':'nee');ls('boskai-tv-sec',String(s));x.U.tvp=0;vorig='';if(t)teken();straks()}if(c!==code){code=c;t=null;ruw='';soort=p.soort==='koning'?'koning':'';ls('boskai-tv-s',soort)}ls('boskai-tv-t',c);haal()};
 
 // Filmpje over het hele scherm, altijd zonder geluid. Alleen links uit onze eigen opslag
