@@ -17,7 +17,7 @@ if(error){if(/oproep_mijn/.test(error.message))geen=Date.now()+6e5;return}
 U.oproep_=true;toon((data||[]).find(o=>!klaar.has(o.id)))}catch(e){}finally{bezig=false}};
 el.addEventListener('click',async e=>{if(!e.target.closest('button')||Date.now()-sinds<700||!nu)return; // een tik die al onderweg was telt niet
 const o=nu;klaar.add(o.id);toon(null);navigator.vibrate?.(0);if(x.C.me||route()[0]!=='gast')go(o.hash);
-const goed=await meld(o.id);toast(goed?'Top, tot zo aan tafel!':'Geen verbinding. We geven het zo nog eens door.');
+const goed=await meld(o.id);x.komtNu?.();toast(goed?'Top, tot zo aan tafel!':'Geen verbinding. We geven het zo nog eens door.');
 try{const r=await navigator.serviceWorker?.getRegistration();(await r?.getNotifications?.({tag:o.tag})||[]).forEach(n=>n.close())}catch(_){}kijk()});
 // Meteen kijken als er iets verandert, en vaker zolang er gespeeld wordt
 for(const k of['tn','kt'])if(L[k]){const oud=L[k];L[k]=async()=>{await oud();kijk()}}

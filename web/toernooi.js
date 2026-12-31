@@ -85,10 +85,21 @@ const podium=(t,b)=>{const p=b.plaats,k=[p[1],p[0],p[2]];return`<div class="pod"
 const vuur=t=>{(U.tnv||={});const nu=Date.now();U.tnv[t.id]||=nu;if(nu-U.tnv[t.id]>6000)return'';return`<div class="cf_" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="left:${i*2.8}%;--d:${(i*37%20)/10}s;--k:${i%4};--r:${i*53%360}deg"></i>`).join('')}</div>`};
 const tafel=(t,m,i,tik)=>m?`<${tik?`button data-a="tns" data-k="${m.k}"`:'div'} class="taf ${ikIn(t,m.A)||ikIn(t,m.B)?'ik':''}"><span class="tk"><b>Tafel ${i+1}</b><span>${m.naam}${m.sub?', '+m.sub.toLowerCase():''}</span></span><span class="vld"><span>${esc(kantN(t,m.A))}</span><i>vs</i><span>${esc(kantN(t,m.B))}</span></span>${tik?'<span class="tik">Tik voor de uitslag</span>':''}</${tik?'button':'div'}>`:`<div class="taf leeg"><span class="tk"><b>Tafel ${i+1}</b><span>vrij</span></span></div>`;
 
+// ---------- wie komt eraan? Alleen de leiding ziet dit ----------
+let stand=null,standR='',standB=false,standG=0;
+const komt=(t,m)=>{if(t.gast||!leid(t)||t.opties.roep!==true||stand?.id!==t.id)return'';const L_=[...m.A,...m.B].flatMap(j=>t.spelers[j]).map(s=>{const o=stand.l.find(q=>q.k===m.k&&(s.i?q.i===s.i||!q.i&&q.g===nm(s.i):q.g===s.g));return{n:wieN(s),o,r:!o?1:o.ok?2:0}});
+if(!L_.some(q=>q.o))return'';if(L_.every(q=>q.r===2))return`<div class="komt alle">${x.ic?.('stem')||''}Iedereen komt eraan</div>`;
+return`<ul class="komt">${L_.sort((a,b)=>a.r-b.r).map(({n,o})=>`<li class="${!o?'':o.ok?'ok':'nog'}"><b>${esc(n)}</b><span>${!o?'krijgt geen melding':o.ok?'komt eraan':(o.sein?'nog geen reactie':'heeft geen melding aan')+(o.min>0?`, al ${o.min} min`:'')}</span></li>`).join('')}</ul>`};
+const haalStand=async()=>{const[v,id]=route(),t=v==='tn'&&x.C.me&&T(id);if(!t||standB||document.hidden||Date.now()<standG||!leid(t)||t.opties.roep!==true||bouw(t).klaar)return;standB=true;
+try{const{data,error}=await db.rpc('oproep_stand',{t:id});if(error){if(/oproep_stand/.test(error.message))standG=Date.now()+6e5;return}
+const n=id+JSON.stringify(data);stand={id,l:data||[]};if(n!==standR){standR=n;if(route()[1]===id&&(U.tt||'nu')==='nu'&&!U.ts&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))draw();else standR=''}}catch(e){}finally{standB=false}};
+x.komtNu=haalStand;setInterval(haalStand,5000);window.addEventListener('hashchange',()=>setTimeout(haalStand,200));document.addEventListener('visibilitychange',()=>setTimeout(haalStand,200));
+{const oud=L.tn;L.tn=async()=>{await oud();setTimeout(haalStand,300)}}
+
 // ---------- het toernooi ----------
 const inhoud=(t,b,tb)=>{const o=t.opties,s=!t.gast&&magS(t);let h='';
 if(tb==='nu'){const nu=b.tafels.filter(Boolean),hn=b.speel.filter(m=>!nu.includes(m)),lt=gsp(b).sort((a,c)=>c.t-a.t).slice(0,8);
- h=b.klaar?vuur(t)+podium(t,b)+(!t.gast&&leid(t)?`<button class="btn alt" data-a="tnr" data-id="${t.id}">Revanche met dezelfde spelers</button>`:''):`<div class="tfs">${b.tafels.map((m,i)=>tafel(t,m,i,s)).join('')}</div>${b.nieuweRonde&&!t.gast?`<button class="btn" data-a="tnvr" data-id="${t.id}">Volgende ronde loten</button>`:''}${hn.length?`<h2>Hierna</h2>${hn.slice(0,6).map(m=>regel(t,m,b,1)).join('')}`:''}`;
+ h=b.klaar?vuur(t)+podium(t,b)+(!t.gast&&leid(t)?`<button class="btn alt" data-a="tnr" data-id="${t.id}">Revanche met dezelfde spelers</button>`:''):`<div class="tfs">${b.tafels.map((m,i)=>{const w=m&&komt(t,m);return w?`<div>${tafel(t,m,i,s)}${w}</div>`:tafel(t,m,i,s)}).join('')}</div>${b.nieuweRonde&&!t.gast?`<button class="btn" data-a="tnvr" data-id="${t.id}">Volgende ronde loten</button>`:''}${hn.length?`<h2>Hierna</h2>${hn.slice(0,6).map(m=>regel(t,m,b,1)).join('')}`:''}`;
  if(!t.gast&&!b.klaar&&leid(t)&&'link'in t)h+=`<button class="btn alt" style="margin-top:16px" data-a="tnq">${t.link?'Link en QR-code voor gasten':'Gasten laten meekijken'}</button>`;
  if(!t.gast&&tvMag(t))h+=`<button class="btn alt" style="margin-top:10px" data-a="tvo">${x.ic?.('tv')||''}Op de tv tonen</button>`;
  if(lt.length)h+=`<h2>Laatste uitslagen</h2>${lt.map(m=>regel(t,m,b)).join('')}`}

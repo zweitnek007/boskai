@@ -156,3 +156,5 @@ main .tst{margin-bottom:14px}.mt em{line-height:1.5}
 .rt{font:var(--vet) clamp(56px,20vw,92px)/1.1 var(--kop);color:#ffc94d}.rt.klein{font-size:clamp(30px,9vw,46px);overflow-wrap:anywhere}.rn{font-size:18px}
 #roep button{width:100%;max-width:460px;min-height:84px;margin-top:22px;flex:none;border:0;border-radius:var(--r);background:#ffc94d;color:#2a0c0d;font:var(--vet) 28px/1.1 var(--kop)}#roep button:active{filter:brightness(.9)}
 @keyframes schud{0%,55%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-5deg)}20%,40%{transform:rotate(5deg)}}
+/* wie komt eraan, onder de tafel */
+.komt{list-style:none;margin:6px 0 0;padding:2px 14px;background:var(--card);border-radius:var(--r);font-size:15px}.komt li{display:flex;justify-content:space-between;gap:12px;padding:9px 0}.komt li+li{border-top:1px solid var(--line)}.komt b{overflow-wrap:anywhere}.komt span{text-align:right;color:var(--mut)}.komt .ok span{color:var(--ok);font-weight:600}.komt .nog span{color:var(--red);font-weight:600}.komt.alle{padding:10px 14px;color:var(--ok);font-weight:600;display:flex;align-items:center;gap:8px}
